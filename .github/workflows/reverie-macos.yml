@@ -1,0 +1,35 @@
+name: Build Rêverie for macOS
+on:
+  push:
+    branches: [build/reverie-macos]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0170f531d7056cc7929bd9f7552000186d72eca5
+          persist-credentials: false
+      - name: Build universal app
+        run: |
+          python3 Languages/check.py
+          ./build.sh --no-install
+      - name: Verify bundle and run logic tests
+        run: |
+          app='build/Cat Cursor.app'
+          bin="$app/Contents/MacOS/CatCursor"
+          lipo -verify_arch arm64 x86_64 "$bin"
+          plutil -lint "$app/Contents/Info.plist"
+          codesign --verify --strict --verbose "$app"
+          unzip -tq build/Cat-Cursor.zip
+          shasum -a 256 build/Cat-Cursor.zip
+          CATCURSOR_DIR="$(mktemp -d)" "$bin" --logictest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cat-Cursor-Reverie-0170f53
+          path: build/Cat-Cursor.zip
+          if-no-files-found: error
+          retention-days: 7
