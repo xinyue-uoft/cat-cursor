@@ -67,7 +67,7 @@ enum Bit {
         let e = Path { $0.addLines([(-17, -2), (-14, -23), (-3, -13), (3, -13), (14, -23), (17, -2)].map { CGPoint(x: $0.0, y: $0.1) }); $0.closeSubpath() }, o = Path(ellipseIn: CGRect(x: -18, y: -15, width: 36, height: 30))
         for (p, k, w) in [(e, Color.black.opacity(0.22), 5.0), (o, .black.opacity(0.22), 2.4), (e, .hex(s.fur), 3)] { h.stroke(p, with: .color(k), style: StrokeStyle(lineWidth: w, lineJoin: .round)) }
         h.fill(e, with: .color(.hex(s.fur))); h.fill(o, with: .color(.hex(s.fur)))
-        for m in [-7.5, 7.5] { h.fill(Path(ellipseIn: CGRect(x: m - 4.5, y: -4.5, width: 9, height: 9)), with: .color(.hex(s.eye))); h.fill(Path(ellipseIn: CGRect(x: m - 2.8, y: -2.8, width: 5.6, height: 5.6)), with: .color(.hex(s.pupil))) }
+        for m in [-7.5, 7.5] { h.fill(Path(ellipseIn: CGRect(x: m - 4.5, y: -4.5, width: 9, height: 9)), with: .color(.hex(m < 0 ? s.rightEyeColor : s.eye))); h.fill(Path(ellipseIn: CGRect(x: m - 2.8, y: -2.8, width: 5.6, height: 5.6)), with: .color(.hex(s.pupil))) }
     }
 }
 struct BitView: View {

@@ -76,6 +76,13 @@ enum SelfTest {
         check("hard shake sounds once", cues(1.6) { t, _ in at(500 + 150 * CGFloat(sin(t * 2 * .pi * 4)), 500) } == [.fall])
         check("moving and resting are silent", cues(60) { t, _ in at(500 + min(400, 300 * t), 500) }.isEmpty)
         let broken = Sounds.shared.broken(); check("every sound file plays", broken.isEmpty, broken.joined(separator: " "))
+        let reverie = Style.builtins.first { $0.id == "reverie" }
+        check("Rêverie has two eye colours", reverie?.eye == "AC94DB" && reverie?.rightEye == "F3CF77")
+        if let r = reverie {
+            let saved = try? JSONDecoder().decode(Style.self, from: JSONEncoder().encode(r))
+            check("Rêverie keeps both eye colours", saved == r)
+        }
+        check("single-colour eyes match", Style.builtins[0].rightEyeColor == Style.builtins[0].eye)
         for _ in 0..<200 { let r = Style.random(); if (try? JSONDecoder().decode(Style.self, from: JSONEncoder().encode(r))) != r { check("style round trip", false) } }
         f = fresh(); _ = run(0.6, f) { _, _ in at(900, 500) }; _ = run(1.5, f) { _, _ in at(900, 500) }
         check("turns back to face you", abs(wrapAngle(f.anim.heading + 0.8)) < 0.1, "\(f.anim.heading)")
@@ -190,7 +197,7 @@ enum SelfTest {
             } }
             m.selected = "frog"; shot(Studio(model: m, tab: 2), "\(l.id)-emoji", CGSize(width: 940, height: 730))
             for (k, id) in [(Look.yarn, "marmalade"), (.parts, "midnight")] { m.look = k; m.selected = id; shot(LanguagePicker(model: m) {}, "\(l.id)-picker-\(k.rawValue)"); shot(CatMenu(model: m, yarnOut: false, throwYarn: {}, customize: {}, quit: {}), "\(l.id)-menu-\(k.rawValue)") }
-            for s in [Style.builtins[0], Style.builtins[12], Style.builtins[17]] { if let i = Still.image(s, act: .meow, t: 0.5, scale: 2) { Still.png(i, "\(dir)/\(l.id)-says-\(s.id).png") } }
+            for s in Style.builtins.filter({ ["midnight", "voltpaw", "novahound"].contains($0.id) }) { if let i = Still.image(s, act: .meow, t: 0.5, scale: 2) { Still.png(i, "\(dir)/\(l.id)-says-\(s.id).png") } }
         }
         (m.language, m.selected, m.look) = was
     }

@@ -14,7 +14,7 @@ struct Prim             // one rounded bone, already projected to the screen
 [StructLayout(LayoutKind.Sequential)]
 struct Uniforms
 {
-    public V4 view, headC, headF, headL, headU, fur, fur2, eye, pupil, outline, line, inner, acc;
+    public V4 view, headC, headF, headL, headU, fur, fur2, eye, rightEye, pupil, outline, line, inner, acc;
     public V4 p1;       // pattern, outline width, eye mode, eye open
     public V4 p2;       // mouth, spinner (-1 = none), nose, eye size
     public V4 p3;       // shadow alpha, pupil size, animal, unused
@@ -38,7 +38,7 @@ sealed class Rig
 
     readonly RigFrame o = new RigFrame();
     readonly Pose pose; readonly float ch, sh, cx, sx, cy, sy; readonly bool rolling;
-    V3 F, L, U; float hs;
+    V3 F, L, U; float hs; bool rounded;
 
     Rig(Pose p, float heading)
     {
@@ -67,9 +67,9 @@ sealed class Rig
     void Leg(V3 root, V3 paw, bool front)
     {
         var knee = V3.Mix(root, paw, 0.52f) + new V3(front ? -2 : 4, 0, 0); var foot = paw + new V3(3.2f, 0, 0);
-        Add(root, front ? 8 : 9.4f, knee, 6.7f, front ? Part.foreleg : Part.hindleg, 6, t1: 0.5f);
-        Add(knee, 6.7f, paw, 6, front ? Part.forelow : Part.hindlow, 4, t0: 0.5f);
-        Add(paw, 6.2f, foot, 6, Part.paw, 2);
+        Add(root, front ? 8 : 9.4f, knee, 6.7f, front ? Part.foreleg : Part.hindleg, rounded ? 9 : 6, t1: 0.5f);
+        Add(knee, 6.7f, paw, 6, front ? Part.forelow : Part.hindlow, rounded ? 7 : 4, t0: 0.5f);
+        Add(paw, 6.2f, foot, 6, Part.paw, rounded ? 6 : 2);
         o.bones.Add(new[] { Flat(root), Flat(knee), Flat(paw), Flat(foot) });
     }
 
@@ -90,7 +90,9 @@ sealed class Rig
         var neckEnd = V3.Mix(pose.chest, pose.head, 0.6f);
         Add(pose.chest, cr * 0.92f, neckEnd, 13 * hs, Part.neck, 9, dorsal);
         float R = 19 * hs;
-        Add(H(-1.5f, 0, 2), 18 * hs, H(3, 0, -3), 16 * hs, Part.head, 8, U);
+        rounded = s.rounded && s.animal == Animal.cat;
+        if (rounded) Add(H(1.2f, -2.8f, 0), 18.5f * hs, H(1.2f, 2.8f, 0), 18.5f * hs, Part.head, 10, U);
+        else Add(H(-1.5f, 0, 2), 18 * hs, H(3, 0, -3), 16 * hs, Part.head, 8, U);
         bool fox = s.animal == Animal.fox;
         if (fox || s.animal == Animal.dog) Add(H(8, 0, -6), 10 * hs, H(fox ? 23 : 19, 0, -7), (fox ? 3.2f : 7) * hs, Part.muzzle, 5, U);
         if (s.animal == Animal.bear) Add(H(8, 0, -6), 9 * hs, H(15, 0, -6), 7 * hs, Part.muzzle, 3, U);
@@ -176,7 +178,7 @@ sealed class Rig
         var hc = Proj(World(H(1.2f, 0, 0))); var fur = Style.Vec(s.fur); float lum = fur.x * 0.3f + fur.y * 0.59f + fur.z * 0.11f;
         float Line(float x) => lum < 0.25f ? x + (1 - x) * 0.26f : x * 0.72f;
         o.u.headC = new V4(hc, R); o.u.headF = new V4(ViewDir(F), 0); o.u.headL = new V4(ViewDir(L), 0); o.u.headU = new V4(ViewDir(U), 0);
-        o.u.fur = fur; o.u.fur2 = Style.Vec(s.fur2); o.u.eye = Style.Vec(s.eye); o.u.pupil = Style.Vec(s.pupil);
+        o.u.fur = fur; o.u.fur2 = Style.Vec(s.fur2); o.u.eye = Style.Vec(s.eye); o.u.rightEye = Style.Vec(s.rightEye ?? s.eye); o.u.pupil = Style.Vec(s.pupil);
         o.u.outline = Style.Vec(s.outline); o.u.inner = Style.Vec(s.inner); o.u.acc = Style.Vec(s.accessoryColor);
         o.u.line = new V4(Line(fur.x), Line(fur.y), Line(fur.z), 1);
         o.u.p1 = new V4((int)s.pattern, 3.4f * s.outlineWidth, (int)eyes, pose.eyeOpen);

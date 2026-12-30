@@ -38,6 +38,8 @@ struct Style: Codable, Identifiable, Equatable {
     var fur = "050505"
     var fur2 = "2A2A2A"
     var eye = "E5B437"
+    var rightEye: String? = nil
+    var rightEyeColor: String { get { rightEye ?? eye } set { rightEye = newValue } }
     var pupil = "050505"
     var pupilSize: Float = 0.68
     var eyeSize: Float = 1
@@ -53,6 +55,7 @@ struct Style: Codable, Identifiable, Equatable {
     var ears: Float = 1
     var tail: Float = 1
     var fluff: Float = 1
+    var rounded: Bool? = nil
     var word = "MEOW!"
     var emoji = "🐸"
     var imageFile: String? = nil
@@ -72,6 +75,7 @@ struct Style: Codable, Identifiable, Equatable {
         Style(id: "puppy", name: "Puppy", animal: .dog, pattern: .patches, fur: "FFF4E2", fur2: "A86A3D", eye: "2A1B12", pupil: "1B110B", pupilSize: 0.9, outline: "CDB79C", inner: "A86A3D", nose: true, accessory: .collar, accessoryColor: "3E8EDE", word: "WOOF!"),
         Style(id: "santa", name: "Santa Paws", fur: "050505", accessory: .santa),
         Style(id: "frog", name: "Emoji", animal: .picture, word: "RIBBIT!", emoji: "🐸"),
+        Style(id: "reverie", name: "Rêverie", fur: "F6F1E6", fur2: "D6C9B1", eye: "AC94DB", rightEye: "F3CF77", pupil: "231F30", pupilSize: 0.69, eyeSize: 1.22, outline: "60586D", outlineWidth: 0.81, inner: "D5BBD4", nose: true, accent: "AD91DC", accessory: .bow, accessoryColor: "292635", chub: 1.22, head: 1.12, ears: 0.78, tail: 0.85, fluff: 1.85, rounded: true),
         // Heroes: fur2 is the suit, accessoryColor the cape and boots, accent the power.
         Style(id: "voltpaw", name: "Voltpaw", animal: .cat, pattern: .hood, fur: "FFD9A0", fur2: "4B2A9B", eye: "FFFFFF", pupil: "1B1036", pupilSize: 0.72, inner: "FFC83D", nose: true, accent: "27C4F5", accessory: .cape, accessoryColor: "FFC21F", word: "ZAP!", hero: .lightning),
         Style(id: "emberfox", name: "Emberfox", animal: .fox, pattern: .suit, fur: "E2642B", fur2: "2C2A33", eye: "FFFFFF", pupil: "1A0E0A", pupilSize: 0.75, eyeSize: 0.95, inner: "3A2019", nose: true, accent: "FF7A1A", accessory: .cape, accessoryColor: "E8352B", ears: 1.05, tail: 1.05, fluff: 2.6, word: "FWOOSH!", hero: .fire),

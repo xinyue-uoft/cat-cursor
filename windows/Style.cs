@@ -16,11 +16,13 @@ sealed class Style
     public Animal animal = Animal.cat;
     public Pattern pattern = Pattern.solid;
     public string fur = "050505", fur2 = "2A2A2A", eye = "E5B437", pupil = "050505";
+    public string rightEye = null;
     public float pupilSize = 0.68f, eyeSize = 1;
     public string outline = "FAFAF7";
     public float outlineWidth = 1;
     public string inner = "161616";
     public bool nose = false;
+    public bool rounded = false;
     public string accent = "E5B437";
     public Accessory accessory = Accessory.none;
     public string accessoryColor = "D8392F";
@@ -45,6 +47,7 @@ sealed class Style
         new Style { id = "puppy", name = "Puppy", animal = Animal.dog, pattern = Pattern.patches, fur = "FFF4E2", fur2 = "A86A3D", eye = "2A1B12", pupil = "1B110B", pupilSize = 0.9f, outline = "CDB79C", inner = "A86A3D", nose = true, accessory = Accessory.collar, accessoryColor = "3E8EDE", word = "WOOF!" },
         new Style { id = "santa", name = "Santa Paws", accessory = Accessory.santa },
         new Style { id = "frog", name = "Emoji", animal = Animal.picture, word = "RIBBIT!" },
+        new Style { id = "reverie", name = "Rêverie", fur = "F6F1E6", fur2 = "D6C9B1", eye = "AC94DB", rightEye = "F3CF77", pupil = "231F30", pupilSize = 0.69f, eyeSize = 1.22f, outline = "60586D", outlineWidth = 0.81f, inner = "D5BBD4", nose = true, accent = "AD91DC", accessory = Accessory.bow, accessoryColor = "292635", chub = 1.22f, head = 1.12f, ears = 0.78f, tail = 0.85f, fluff = 1.85f, rounded = true },
     };
     /// What people read. A style is saved with its English words, and words somebody typed are never translated.
     public string Title { get { var b = Builtins.FirstOrDefault(x => x.id == id); return b != null && b.name == name ? Lang.L("style." + id) : name; } }

@@ -1,6 +1,6 @@
 // The Mac shader, in HLSL.
 struct Prim { float4 a, b, sh, up, info; };
-struct U { float4 view, headC, headF, headL, headU, fur, fur2, eye, pupil, outline, lineC, inner, acc, p1, p2, p3; };
+struct U { float4 view, headC, headF, headL, headU, fur, fur2, eye, rightEye, pupil, outline, lineC, inner, acc, p1, p2, p3; };
 cbuffer C0 : register(b0) { U u; };
 cbuffer C1 : register(b1) { Prim pr[100]; };
 float4 vs(uint i : SV_VertexID) : SV_Position { float2 p = float2(i & 2, (i << 1) & 2); return float4(p * 2 - 1, 0, 1); }
@@ -116,6 +116,7 @@ float4 shade(float2 at) {
 
     // Face
     if (isHead && hh > 0 && f > 0) {
+        float3 iris = l < 0 ? u.rightEye.rgb : u.eye.rgb;
         float es = .245 * u.p2.w, ex = .43;
         float2 e = float2(abs(l) - ex, uu - .03) / es; float fw = max(aa / u.headC.w / es * 1.1 / max(.3, abs(f)), .02);
         if (abs(l) < 1) {
@@ -123,19 +124,19 @@ float4 shade(float2 at) {
             if (mode == 0 && open < .25) mode = 2;
             if (mode == 0) {
                 float2 g = float2(e.x, e.y / lerp(.4, 1.0, open)); float r = length(g);
-                col = lerp(col, u.eye.rgb, cover(r - 1, fw));
+                col = lerp(col, iris, cover(r - 1, fw));
                 col = lerp(col, u.pupil.rgb, cover(r - u.p3.y, fw));
                 float gl = u.p3.y > .8 ? .24 : .15;                              // a glint, on the same side in both eyes
                 col = lerp(col, ((float3)(1)), cover(length(g - float2(-.24, .30)) - gl, fw));
             } else if (mode == 3) {
                 float r = length(e), a = atan2(e.y, e.x) / 6.28318 * (l > 0 ? 1 : -1);
                 float sp = abs(frac(r * 2.1 - a - u.view.w * 1.5) - .5) * 2;
-                col = lerp(col, u.eye.rgb, cover(r - 1.05, fw) * smoothstep(.35, .6, sp));
+                col = lerp(col, iris, cover(r - 1.05, fw) * smoothstep(.35, .6, sp));
             } else {
                 float sg = mode == 1 ? 1 : -1; float2 g = float2(e.x, (e.y * sg + .45));
                 float arc = max(abs(length(g) - 1) - .17, -(g.y - .25));
-                float3 ec = dot(abs(u.eye.rgb - u.fur.rgb), ((float3)(1))) > .5 && u.p3.y < .8 ? u.eye.rgb : u.pupil.rgb;
-                if (dot(abs(ec - u.fur.rgb), ((float3)(1))) < .3) ec = u.eye.rgb;
+                float3 ec = dot(abs(iris - u.fur.rgb), ((float3)(1))) > .5 && u.p3.y < .8 ? iris : u.pupil.rgb;
+                if (dot(abs(ec - u.fur.rgb), ((float3)(1))) < .3) ec = iris;
                 col = lerp(col, ec, cover(arc, fw));
             }
         }

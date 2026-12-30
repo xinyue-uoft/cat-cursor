@@ -74,7 +74,7 @@ static class Toy
         g.PushTransform(new TranslateTransform(x, y)); g.PushTransform(new ScaleTransform(z, z));
         var e = Poly(-17, -2, -14, -23, -3, -13, 3, -13, 14, -23, 17, -2); Brush fur = B(s.fur), shade = B("000000", 0.22); var o = new Point(0, 0);
         g.DrawGeometry(null, Line(shade, 5), e); g.DrawEllipse(null, Line(shade, 2.4), o, 18, 15); g.DrawGeometry(fur, Line(fur, 3), e); g.DrawEllipse(fur, null, o, 18, 15);
-        foreach (double m in new[] { -7.5, 7.5 }) { g.DrawEllipse(B(s.eye), null, new Point(m, 0), 4.5, 4.5); g.DrawEllipse(B(s.pupil), null, new Point(m, 0), 2.8, 2.8); }
+        foreach (double m in new[] { -7.5, 7.5 }) { g.DrawEllipse(B(m < 0 ? (s.rightEye ?? s.eye) : s.eye), null, new Point(m, 0), 4.5, 4.5); g.DrawEllipse(B(s.pupil), null, new Point(m, 0), 2.8, 2.8); }
         g.Pop(); g.Pop();
     }
     public static void Ball(DrawingContext g, double x, double y, double r, string hex, double turn)

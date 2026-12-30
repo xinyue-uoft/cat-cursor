@@ -41,7 +41,9 @@ It also has a ball of yarn you can throw around the screen (in the same menu).
 
 Leave the mouse alone for a few seconds and your cat starts to play. Pick its toy in the **Cursor** tab: a ball of yarn, a wind-up mouse, a feather, a plush fish, a surprise, or nothing.
 
-## 12 characters
+## 13 characters
+
+Choose **Rêverie** in the **Styles** row for a platinum cat with a black bow, a violet left eye and a pale gold right eye. You can change each eye colour separately.
 
 ![The built-in characters](docs/characters.png)
 
