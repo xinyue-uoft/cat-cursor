@@ -21,13 +21,14 @@ jobs:
         run: |
           app='build/Cat Cursor.app'
           bin="$app/Contents/MacOS/CatCursor"
-          lipo -verify_arch arm64 x86_64 "$bin"
+          lipo "$bin" -verify_arch arm64 x86_64
           plutil -lint "$app/Contents/Info.plist"
           codesign --verify --strict --verbose "$app"
           unzip -tq build/Cat-Cursor.zip
           shasum -a 256 build/Cat-Cursor.zip
           CATCURSOR_DIR="$(mktemp -d)" "$bin" --logictest
       - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('build/Cat-Cursor.zip') != ''
         with:
           name: Cat-Cursor-Reverie-0170f53
           path: build/Cat-Cursor.zip
